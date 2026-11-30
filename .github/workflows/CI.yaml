@@ -31,3 +31,18 @@ jobs:
         with:
           push: true  # if removed step. It will only Build Docker File
           tags: ${{ secrets.DOCKERHUB_USERNAME }}/flask-app:1.0.0
+
+# Scanning Image for volunabilities with Trivy tool. Will provide report that stores for 14 days
+      - name: Run Trivy vulnerability scanner
+        uses: aquasecurity/trivy-action@0.36.0
+        with:
+          image-ref: '${{ secrets.DOCKERHUB_USERNAME }}/flask-app:1.0.0'
+          format: 'json'
+          output: 'trivy-results.sarif'
+
+      - name: Upload Trivy SARIF artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: trivy-sarif
+          path: trivy-results.sarif
+          retention-days: 14
